@@ -12,8 +12,8 @@ export const firebaseConfig = {
   apiKey: "AIzaSyCwqGNov9KD5acU0hLSryE-cDHJO12OmFA",
   authDomain: "papan-skor-lomba.firebaseapp.com",
   projectId: "papan-skor-lomba",
-  storageBucket: "papan-skor-lomba.firebasestorage.ap",
+  storageBucket: "papan-skor-lomba.firebasestorage.app",
   messagingSenderId: "358878560629",
-  appId: "I1:358878560629:web:9acb70f0f689f9a345933cD",
+  appId: "1:358878560629:web:9acb70f0f689f9a345933c",
   measurementId: "G-P197Z5C1D4"
 };
