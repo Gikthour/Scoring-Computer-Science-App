@@ -76,7 +76,7 @@ var lastSig=null,confTimer=null,unsubs=[];
 
 function clone(o){return JSON.parse(JSON.stringify(o))}
 function newId(){return 'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-function eventName(){return (S.cfg&&S.cfg.eventName)||(S.snap&&S.snap.event)||'Terra Alert'}
+function eventName(){return (S.cfg&&S.cfg.eventName)||(S.snap&&S.snap.event)||'Comp'}
 
 /* ---------- util DOM ---------- */
 function h(tag,attrs){
@@ -131,7 +131,7 @@ function brand(o){
   o=o||{};
   return h('header',{class:'brand'},
     h('div',{class:'brand-text'},
-      h('div',{class:'eyebrow'},o.eyebrow||'Lomba Computer Science · Papan skor'),
+      h('div',{class:'eyebrow'},o.eyebrow||'Lomba Computer Science · Scoring App'),
       h('h1',null,o.title||eventName()),
       o.sub?h('p',{class:'sub'},o.sub):null),
     trace());
@@ -157,7 +157,7 @@ function confirmBtn(key,label,armedLabel,fn,cls){
 function errText(e){
   var c=(e&&e.code)||'';
   if(c==='permission-denied') return 'Akun ini tidak boleh menyimpan data ini. Jika grup sudah dikunci, hubungi operator.';
-  if(c==='resource-exhausted') return 'Kuota Firebase habis atau terlalu cepat. Tunggu sebentar lalu coba lagi.';
+  if(c==='resource-exhausted') return 'Kuota Firebase penuh atau traffic terlalu padat. Tunggu sebentar lalu coba lagi.';
   if(c==='unavailable'||c==='deadline-exceeded') return 'Tidak ada koneksi ke Firebase. Periksa internet lalu coba lagi.';
   return 'Gagal menyimpan. Periksa koneksi internet lalu coba lagi.';
 }
