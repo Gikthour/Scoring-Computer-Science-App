@@ -1,0 +1,68 @@
+rules_version = '2';
+
+// Aturan keamanan Papan Skor Terra Alert.
+// Tempel seluruh isi file ini di Firebase Console > Firestore Database > Rules, lalu tekan Publish.
+//
+// Ringkasnya:
+//  - Siapa pun boleh MEMBACA hasil yang diterbitkan (public/results). Ini untuk peserta dan orang tua.
+//  - Hanya operator yang boleh mengubah pengaturan lomba (config) dan menerbitkan hasil.
+//  - Juri hanya boleh menulis skor untuk perannya sendiri, hanya untuk grup yang sedang dinilai,
+//    dan hanya selama grup itu belum dikunci operator. Angka di luar batas ditolak.
+//
+// Alamat email di bawah harus sama dengan akun yang Anda buat di Firebase Authentication.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null && request.auth.token.email != null;
+    }
+    function mail() {
+      return request.auth.token.email;
+    }
+    function isOperator() {
+      return signedIn() && mail() == 'operator@papanskor.example';
+    }
+    function isJudge() {
+      return signedIn() && mail() in [
+        'program@papanskor.example',
+        'uiux@papanskor.example',
+        'presentasi@papanskor.example'
+      ];
+    }
+    function currentConfig() {
+      return get(/databases/$(database)/documents/config/main).data;
+    }
+    function validJudgeScore(scoreId) {
+      let d = request.resource.data;
+      let role = mail().split('@')[0];
+      return d.role == role
+        && scoreId == d.groupId + '_' + role
+        && d.total is number
+        && d.total >= 0
+        && d.total <= (role == 'program' ? 40 : 30)
+        && d.items is list
+        && currentConfig().currentId == d.groupId
+        && currentConfig().locked == false;
+    }
+
+    // Hasil akhir untuk peserta dan orang tua
+    match /public/{docId} {
+      allow read: if true;
+      allow write: if isOperator();
+    }
+
+    // Pengaturan lomba: kategori, grup, dan sesi yang sedang berjalan
+    match /config/{docId} {
+      allow read: if isOperator() || isJudge();
+      allow write: if isOperator();
+    }
+
+    // Skor juri
+    match /scores/{scoreId} {
+      allow read: if isOperator() || isJudge();
+      allow create, update: if isJudge() && validJudgeScore(scoreId);
+      allow delete: if isOperator();
+    }
+  }
+}
