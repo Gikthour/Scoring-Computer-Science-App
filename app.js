@@ -368,7 +368,7 @@ function viewSetup(out){
   if(!S.setup){
     var groups={};
     DEFAULT_CATS.forEach(function(c){groups[c.id]=''});
-    S.setup={name:'Terra Alert',groups:groups};
+    S.setup={name:'Computer Science Competition',groups:groups};
   }
   var v=S.setup;
   out.push(note('Lomba ini belum disiapkan. Isi nama lomba dan daftar grup. Semuanya bisa diubah lagi nanti di tab Pengaturan.'));
@@ -396,7 +396,7 @@ async function doSetup(){
   S.ui.busy=true;S.ui.setupError='';render(true);
   try{
     await S.db.doc('config/main').set({
-      eventName:(v.name||'').trim()||'Terra Alert',
+      eventName:(v.name||'').trim()||'Computer Science Competition',
       cats:DEFAULT_CATS.map(function(c){
         var names=(v.groups[c.id]||'').split('\n').map(function(s){return s.trim()}).filter(Boolean);
         return {id:c.id,name:c.name,groups:names.map(function(n){return {id:newId(),name:n,done:false}})};
@@ -710,7 +710,7 @@ async function publishResults(catId,withdraw){
     cur[catId]={publishedAt:new Date().toISOString(),
       groups:res.ranked.map(function(r){return {name:r.name,program:r.program,uiux:r.uiux,presentasi:r.presentasi,total:r.total}})};
   }
-  var data={event:S.cfg.eventName||'Terra Alert',list:cats().map(function(c){return {id:c.id,name:c.name}}),cats:cur};
+  var data={event:S.cfg.eventName||'Computer Science Competition',list:cats().map(function(c){return {id:c.id,name:c.name}}),cats:cur};
   S.ui.busy=true;render();
   try{
     await S.db.doc('public/results').set(data);
