@@ -211,14 +211,18 @@ function tabsFrom(list,selId,onPick){
 
 
 /* ---------- navigasi ---------- */
+var PUBLIK=!!window.PUBLIK_SAJA; /* true di pemenang.html: hanya halaman pemenang */
 function readHash(){
+  if(PUBLIK){S.view='pemenang';return}
   if(location.hash==='#pemenang') S.view='pemenang';
   else if(S.view==='pemenang') S.view='home';
 }
 function go(view,target){
+  if(PUBLIK) view='pemenang';
   S.view=view;S.target=target||null;
   S.ui.msg=null;S.ui.pinError='';S.ui.setupError='';S.ui.confirm=null;
-  if(view==='pemenang'){if(location.hash!=='#pemenang')location.hash='pemenang'}
+  if(PUBLIK){/* alamat tidak diubah */}
+  else if(view==='pemenang'){if(location.hash!=='#pemenang')location.hash='pemenang'}
   else if(location.hash){location.hash=''}
   render(true);
   try{window.scrollTo(0,0)}catch(e){}
@@ -284,7 +288,8 @@ function start(){
     onSnapshot(doc(fs,'public','results'),function(snap){
       S.snap=snap.exists()?snap.data():null;S.resultsLoaded=true;render();
     },function(){S.resultsLoaded=true;render()});
-    onAuthStateChanged(auth,function(u){setUser(u)});
+    if(PUBLIK){S.authReady=true;render()}
+    else onAuthStateChanged(auth,function(u){setUser(u)});
   }catch(e){S.dbState='error';S.authReady=true;S.resultsLoaded=true;render(true)}
 }
 function connNote(){
@@ -499,7 +504,7 @@ function leaderboard(ranked){
   return h('div',{class:'stack'},legend,list);
 }
 function viewWinner(){
-  var out=[topbar(homeLink(),null)];
+  var out=PUBLIK?[]:[topbar(homeLink(),null)];
   var snap=S.snap,pub=(snap&&snap.cats)?snap.cats:null;
   out.push(brand({eyebrow:'Lomba Computer Science · '+eventName(),title:'Pemenang',sub:'Peringkat berdasarkan jumlah skor tiga juri, maksimal 100.'}));
   if(!S.resultsLoaded&&!pub){out.push(loadingNote());return wrap(out)}
@@ -751,6 +756,6 @@ function render(force){
 
 
 /* ---------- mulai ---------- */
-if(location.hash==='#pemenang') S.view='pemenang';
+if(PUBLIK||location.hash==='#pemenang') S.view='pemenang';
 render(true);
 start();
