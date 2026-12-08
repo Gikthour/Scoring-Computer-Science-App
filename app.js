@@ -76,7 +76,7 @@ var lastSig=null,confTimer=null,unsubs=[];
 
 function clone(o){return JSON.parse(JSON.stringify(o))}
 function newId(){return 'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-function eventName(){return (S.cfg&&S.cfg.eventName)||(S.snap&&S.snap.event)||'Comp'}
+function eventName(){return (S.cfg&&S.cfg.eventName)||(S.snap&&S.snap.event)||'RCSC'}
 
 /* ---------- util DOM ---------- */
 function h(tag,attrs){
